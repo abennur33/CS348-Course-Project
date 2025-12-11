@@ -242,9 +242,7 @@ def logout():
     flash("Logged out.")
     return redirect(url_for('home'))
 
-@app.before_first_request
-def initialize_database():
-    # Create tables if they do not exist
+with app.app_context():
     db.create_all()
 
 if __name__ == '__main__':
