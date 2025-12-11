@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 
+
 app = Flask(__name__)
 app.secret_key = 'b8e1a2f09d7f4c39868c4f1e6a2c5d3a'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///project.db'
@@ -128,7 +129,14 @@ def profile():
     if 'user_id' not in session:
         flash("Please log in first.")
         return redirect(url_for('login'))
+
     user = User.query.get(session['user_id'])
+    if user is None:
+        # Stale session (e.g., DB reset or user deleted)
+        session.pop('user_id', None)
+        flash("Session expired. Please log in again.")
+        return redirect(url_for('login'))
+
     if request.method == 'POST':
         user.salary = float(request.form['salary'])
         user.state = request.form['state']
@@ -143,8 +151,13 @@ def buckets():
     if 'user_id' not in session:
         flash("Please log in first.")
         return redirect(url_for('login'))
+
     user_id = session['user_id']
     user = User.query.get(user_id)
+    if user is None:
+        session.pop('user_id', None)
+        flash("Session expired. Please log in again.")
+        return redirect(url_for('login'))
 
     if request.method == 'POST':
         original_name = request.form.get('original_name', None)
@@ -200,8 +213,14 @@ def report():
     if 'user_id' not in session:
         flash("Please log in first.")
         return redirect(url_for('login'))
+
     user_id = session['user_id']
-    
+    user = User.query.get(user_id)
+    if user is None:
+        session.pop('user_id', None)
+        flash("Session expired. Please log in again.")
+        return redirect(url_for('login'))
+
     selected_name = request.args.get('bucket_name', '').strip()
     min_alloc = request.args.get('min_alloc', type=float, default=None)
     max_alloc = request.args.get('max_alloc', type=float, default=None)
@@ -213,16 +232,15 @@ def report():
         query = query.filter(Bucket.allocation >= min_alloc)
     if max_alloc is not None:
         query = query.filter(Bucket.allocation <= max_alloc)
-    
+
     buckets_list = query.all()
 
     all_names = db.session.query(Bucket.name).filter_by(user_id=user_id).distinct().all()
     all_names = [n[0] for n in all_names]
 
     total_allocated = sum(b.allocation for b in buckets_list)
-    user = User.query.get(user_id)
-    unallocated = user.monthly_take_home - total_allocated if user else 0
-    
+    unallocated = user.monthly_take_home - total_allocated
+
     return render_template(
         'report.html',
         buckets=buckets_list,
@@ -232,7 +250,7 @@ def report():
         max_alloc=max_alloc if max_alloc is not None else '',
         total_allocated=total_allocated,
         unallocated=unallocated,
-        monthly_take_home=user.monthly_take_home if user else 0
+        monthly_take_home=user.monthly_take_home
     )
 
 
@@ -242,8 +260,10 @@ def logout():
     flash("Logged out.")
     return redirect(url_for('home'))
 
+
 with app.app_context():
     db.create_all()
+
 
 if __name__ == '__main__':
     app.run(debug=True)
