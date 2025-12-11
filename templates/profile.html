@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Your Profile</h2>
+<form method="post" action="{{ url_for('profile') }}" class="form">
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <label for="salary">Yearly Salary:</label>
+    <input id="salary" type="number" step="0.01" name="salary" value="{{ user.salary }}" required />
+
+    <label for="state">State (2-letter code):</label>
+    <input id="state" type="text" maxlength="2" name="state" value="{{ user.state }}" required />
+
+    <p>Monthly Take-home Salary: ${{ "%.2f"|format(user.monthly_take_home) }}</p>
+
+    <button type="submit" class="btn">Update</button>
+</form>
+
+<hr>
+
+<form method="post" action="{{ url_for('delete_account') }}" onsubmit="return confirm('Are you sure you want to delete your account and all buckets? This cannot be undone.');">
+    <button type="submit" class="btn btn-cancel">Delete Account</button>
+</form>
+{% endblock %}

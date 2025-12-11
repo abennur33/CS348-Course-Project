@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome to Budget Planner</h1>
+<p>Plan your budget and track your allocations easily.</p>
+<a class="btn" href="{{ url_for('login') }}">Login</a>
+<a class="btn" href="{{ url_for('signup') }}">Sign Up</a>
+{% endblock %}

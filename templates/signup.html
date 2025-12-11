@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Sign Up</h2>
+<form method="post" action="{{ url_for('signup') }}" class="form">
+    <label for="username">Username:</label>
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <input id="username" type="text" name="username" required />
+        <button type="button" class="btn" id="check-username-btn">Check availability</button>
+    </div>
+    <div id="username-check-result" style="margin-top: 5px; font-size: 0.9rem;"></div>
+
+    <label for="password">Password:</label>
+    <input id="password" type="password" name="password" required />
+
+    <label for="salary">Yearly Salary:</label>
+    <input id="salary" type="number" step="0.01" name="salary" required />
+
+    <label for="state">State (2-letter code):</label>
+    <input id="state" type="text" name="state" maxlength="2" required />
+
+    <button type="submit" class="btn">Sign Up</button>
+</form>
+
+<script>
+document.getElementById('check-username-btn').addEventListener('click', function () {
+    const usernameInput = document.getElementById('username');
+    const resultDiv = document.getElementById('username-check-result');
+    const username = usernameInput.value.trim();
+
+    if (!username) {
+        resultDiv.textContent = 'Please enter a username first.';
+        resultDiv.style.color = 'red';
+        return;
+    }
+
+    fetch(`{{ url_for('check_username') }}?username=${encodeURIComponent(username)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                resultDiv.textContent = data.error;
+                resultDiv.style.color = 'red';
+            } else if (data.exists) {
+                resultDiv.textContent = 'Username is already taken.';
+                resultDiv.style.color = 'red';
+            } else {
+                resultDiv.textContent = 'Username is available.';
+                resultDiv.style.color = 'green';
+            }
+        })
+        .catch(() => {
+            resultDiv.textContent = 'Error checking username.';
+            resultDiv.style.color = 'red';
+        });
+});
+</script>
+{% endblock %}

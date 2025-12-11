@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Budget Buckets</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Budget Buckets</h1>
+
+        <form method="get" action="/">
+            <label for="bucket_name">Filter by Bucket:</label>
+            <select name="bucket_name" id="bucket_name">
+                <option value="">All</option>
+                {% for name in bucket_names %}
+                    <option value="{{ name }}" {% if name == selected_bucket %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="min_alloc">Min Allocation:</label>
+            <input type="number" step="0.01" name="min_alloc" id="min_alloc" value="{{ min_alloc }}">
+
+            <label for="max_alloc">Max Allocation:</label>
+            <input type="number" step="0.01" name="max_alloc" id="max_alloc" value="{{ max_alloc }}">
+
+            <button type="submit">Filter</button>
+        </form>
+
+        <h3>Filtered Buckets:</h3>
+        <ul>
+            {% for bucket in buckets %}
+                <li>{{ bucket.name }}: ${{ "%.2f"|format(bucket.allocation) }} {% if bucket.notes %} - {{ bucket.notes }}{% endif %}</li>
+            {% else %}
+                <li>No buckets found.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>

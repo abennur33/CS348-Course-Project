@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Manage Budget Buckets</h2>
+
+<form method="post" action="{{ url_for('buckets') }}" class="form">
+    <input type="hidden" name="original_name" value="{{ edit_bucket.name if edit_bucket else '' }}" />
+    
+    <label for="name">Bucket Name:</label>
+    <input id="name" type="text" name="name" required value="{{ edit_bucket.name if edit_bucket else (form_data.name if form_data else '') }}" />
+    
+    <label for="allocation">Allocation Amount:</label>
+    <input id="allocation" type="number" step="0.01" name="allocation" required value="{{ edit_bucket.allocation if edit_bucket else (form_data.allocation if form_data else '') }}" />
+    
+    <label for="notes">Notes:</label>
+    <input id="notes" type="text" name="notes" value="{{ edit_bucket.notes if edit_bucket else (form_data.notes if form_data else '') }}" />
+    
+    <button type="submit" class="btn">{{ 'Update Bucket' if edit_bucket else 'Add Bucket' }}</button>
+    {% if edit_bucket %}
+        <a href="{{ url_for('buckets') }}" class="btn btn-cancel">Cancel</a>
+    {% endif %}
+</form>
+
+<h3>Existing Buckets</h3>
+<ul>
+    {% for bucket in buckets %}
+    <li>
+        <strong>{{ bucket.name }}</strong> - ${{ "%.2f"|format(bucket.allocation) }}
+        {% if bucket.notes %} - {{ bucket.notes }}{% endif %}
+        &nbsp;<a href="{{ url_for('buckets', edit=bucket.name) }}">Edit</a>
+        &nbsp;<a href="{{ url_for('buckets', delete=bucket.name) }}" onclick="return confirm('Delete this bucket?');">Delete</a>
+    </li>
+    {% else %}
+    <li>No buckets yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
